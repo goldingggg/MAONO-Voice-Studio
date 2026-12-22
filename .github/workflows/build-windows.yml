@@ -25,3 +25,12 @@ jobs:
           if (-not $test) { throw "Test executable missing" }
           & $test.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAONO-Windows-Build
+          path: |
+            build/Release/maono_dsp.lib
+            build/Release/maono_dsp_test.exe
+          if-no-files-found: error
