@@ -1,0 +1,27 @@
+
+name: Windows DSP build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test
+        shell: pwsh
+        run: |
+          $test = Get-ChildItem build -Filter maono_dsp_test.exe -Recurse | Select-Object -First 1
+          if (-not $test) { throw "Test executable missing" }
+          & $test.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
